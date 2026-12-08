@@ -1407,6 +1407,77 @@
     }
 
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* === ANSICHT-STANDARD v1 === */
+    /* Handy (< 768 px) bleibt exakt wie bisher: Die Gruppen v-grid / v-blk / v-cards sind dort unsichtbar. */
+    .v-grid, .v-blk, .v-cards { display: contents; }
+    .v-blk > .section-title:first-child { margin-top: 20px; }
+    .tab-panel > .v-grid:first-child > .v-blk:first-child > .section-title:first-child { margin-top: 2px; }
+
+    /* Tablet (ab 768 px): Inhalt max. 720 px, mittig, Karten 2-spaltig, Fenster mittig */
+    @media (min-width: 768px) {
+      body { max-width: 720px; }
+
+      .v-grid, .v-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        align-items: start;
+      }
+      .v-blk { display: block; min-width: 0; }
+      .v-blk > .summary-card:first-child { margin-top: 20px; }
+      /* Überschrift „Kern-ETF 1 vs. Kern-ETF 2“ zusammenhalten statt über die Breite zu verteilen */
+      .section-title:has(> [data-n]) { justify-content: flex-start; gap: 6px; }
+
+      .pos-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .year-grid { grid-template-columns: repeat(4, 1fr); }
+
+      /* Rendite: Kopfkarte + Tacho, Diagramme volle Breite, Ranking + Verlauf */
+      .v-rendite { grid-template-areas: "hero gauge" "corr corr" "years years" "rank log" "inv inv"; }
+      .a-hero { grid-area: hero; } .a-gauge { grid-area: gauge; } .a-corr { grid-area: corr; }
+      .a-inv { grid-area: inv; } .a-years { grid-area: years; } .a-rank { grid-area: rank; } .a-log { grid-area: log; }
+
+      /* Fenster mittig statt von unten */
+      .sheet-backdrop { align-items: center; padding: 24px 16px; }
+      .sheet-backdrop .sheet, #settingsSheet .sheet {
+        max-width: 560px;
+        max-height: 85vh;
+        overflow-y: auto;
+        border-radius: 22px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 24px;
+        transform: translateY(16px);
+      }
+      .sheet-backdrop.open .sheet { transform: none; }
+    }
+
+    /* PC (ab 1100 px): Inhalt max. 1040 px, 24 px Rand, Karten 3-spaltig, Fenster max. 640 px */
+    @media (min-width: 1100px) {
+      body { max-width: 1040px; }
+      main { padding: 20px 24px; }
+      header { padding-left: 24px; padding-right: 24px; }
+      #backupBanner { margin-left: -24px; margin-right: -24px; }
+
+      .v-g3, .v-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pos-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .v-rendite { grid-template-areas: "hero gauge" "corr inv" "years years" "rank log"; }
+
+      .sheet-backdrop .sheet, #settingsSheet .sheet { max-width: 640px; }
+    }
+
+    /* Mit Maus: Hover-Effekte */
+    @media (hover: hover) and (pointer: fine) {
+      .card, .pos-row, .rest-group { transition: border-color 0.15s ease, background 0.15s ease; }
+      .card:hover, .pos-row:hover, .rest-group:hover { border-color: rgba(20, 184, 166, 0.35); }
+      .tab-btn:not(.active):hover, .seg button:not(.active):hover, .chip:not(.active):hover,
+      .icon-btn:hover, .settings-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+      .btn-primary:hover, .btn-secondary:hover, .bb-now:hover { filter: brightness(1.1); }
+      .btn-ghost:hover, .bb-later:hover { background: var(--accent-soft); }
+      .year-tile:hover { filter: brightness(1.15); }
+      .preset:not(.active):hover, .log-row:hover, .rank-row:hover { background: rgba(255, 255, 255, 0.03); }
+      table.scen [data-s]:not(.real):hover { background: rgba(20, 184, 166, 0.06); }
+      summary, .rest-head { cursor: pointer; }
+    }
   </style>
 </head>
 <body>
@@ -1467,6 +1538,8 @@
       <div class="save-note" id="saveNote"></div>
       <div class="save-note" id="pendingNote" style="color:var(--accent-light)"></div>
 
+      <div class="v-grid v-g2">
+      <div class="v-blk">
       <div class="section-title">Verteilung</div>
       <div class="card">
         <div class="donut-wrap">
@@ -1479,7 +1552,9 @@
         <div class="alloc-list" id="allocList"></div>
         <div class="hint" style="margin-top:12px">Weißer Strich = Zielgewicht. Ziele änderst du im Tab „Sparplan“.</div>
       </div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title"><span data-n="world"></span> vs. <span data-n="em"></span></div>
       <div class="card">
         <div class="split-bar" id="splitBar">
@@ -1499,10 +1574,14 @@
           <b id="ratioSliderVal">60 / 40</b>
         </div>
       </div>
+      </div>
+      </div>
     </section>
 
     <!-- ===== SPARPLAN ===== -->
     <section class="tab-panel" id="tab-sparplan">
+      <div class="v-grid v-g3">
+      <div class="v-blk">
       <div class="section-title">Order-Einstellungen</div>
       <div class="card">
         <div class="seg" id="orderSeg">
@@ -1519,10 +1598,14 @@
         </div>
         <div class="chips" id="presetChips"></div>
       </div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">1 oder 2 Orders?</div>
       <div class="card" id="compareCard"></div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Empfehlung <span id="investSum" style="text-transform:none"></span></div>
       <div id="orderResults"></div>
       <div id="pendingCard"></div>
@@ -1531,7 +1614,9 @@
         <button class="btn-ghost" id="orderDoneBtn">🛒 Order ausgeführt</button>
       </div>
       <div class="save-note" id="lastOrderNote"></div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Nach dem Kauf</div>
       <div class="card">
         <table class="after">
@@ -1539,7 +1624,9 @@
           <tbody id="afterBody"></tbody>
         </table>
       </div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Zielverteilung</div>
       <div class="card">
         <details id="targetDetails">
@@ -1550,9 +1637,13 @@
         </details>
       </div>
       <div class="hint" style="padding:0 4px">Bespart werden immer die ETFs mit der größten Lücke (in €) zum Zielgewicht – gerechnet auf den Depotwert inkl. der neuen Einzahlung. Bei 2 Orders geht Order 1 an den am stärksten untergewichteten ETF, Order 2 an den zweiten.</div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Weg zum Ziel</div>
       <div class="card" id="pathCard"></div>
+      </div>
+      </div>
     </section>
 
     <!-- ===== RENTE ===== -->
@@ -1561,6 +1652,8 @@
 
     <section class="tab-panel" id="tab-rente">
       <div id="birthNotice"></div>
+      <div class="v-grid v-g2">
+      <div class="v-blk">
       <div class="summary-card r-hero" id="rHeroCard">
         <span class="hero-star" aria-hidden="true">★</span>
         <div class="summary-label" id="rHeroLabel">Netto im Monat zur Rente · Realistisch</div>
@@ -1571,11 +1664,15 @@
           <strong id="rStart">–</strong>
         </div>
       </div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Monatliche Sparrate</div>
       <div class="card" style="padding:12px 10px">
         <div class="r-tiles" id="fSpar"></div>
         <div class="hint" style="margin-top:10px;padding:0 2px">Die Erhöhung gilt jedes Jahr ab dem Sparplan nach deinem Geburtstag. Änderungen wirken sofort auf alle Werte oben und unten.</div>
+      </div>
+      </div>
       </div>
 
       <div class="section-title">3 Szenarien · Netto pro Monat</div>
@@ -1585,6 +1682,8 @@
         <div class="r-field" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)" id="scenFields"></div>
       </div>
 
+      <div class="v-grid v-g3">
+      <div class="v-blk">
       <div class="section-title">Aufschlüsselung</div>
       <div class="seg three" id="detailSeg" style="margin-bottom:10px">
         <button data-s="bad">Schlecht</button>
@@ -1594,23 +1693,35 @@
       <div class="card">
         <table class="after" id="rDetail"></table>
       </div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Entnahme-Strategie (FIFO)</div>
       <div class="card" id="rStrategy"></div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title" id="rTimelineTitle">Fahrplan</div>
       <div class="card"><div class="timeline" id="rTimeline"></div></div>
+      </div>
+      </div>
 
       <div class="section-title">Eingaben</div>
+      <div class="v-cards">
       <div class="card"><div class="card-head">Lebensphasen</div><div id="fPhasen"></div></div>
       <div class="card"><div class="card-head">Gesetzliche Rente</div><div id="fRente"></div></div>
       <div class="card"><div class="card-head">Inflation</div><div id="fInflation"></div></div>
       <div class="card"><div class="card-head">Renditen p.a. · realistisches Szenario</div><div id="fRenditen"></div></div>
       <div class="card"><div class="card-head">Steuer &amp; Krankenkasse</div><div id="fSteuer"></div></div>
+      </div>
 
+      <div class="v-grid v-g2">
+      <div class="v-blk">
       <div class="section-title">Steuern &amp; Abgaben in der Rente</div>
       <div class="card" id="rTaxInfo"></div>
+      </div>
 
+      <div class="v-blk">
       <div class="section-title">Annahmen &amp; Vereinfachungen</div>
       <div class="card">
         <div class="info-item"><p>Die Sparrate wird am Monatsanfang ausgeführt und nach deiner <strong>Zielgewichtung</strong> aus dem Tab „Sparplan“ verteilt. Die Erhöhung gilt jeweils ab dem ersten Sparplan nach deinem Geburtstag (Geburtsdatum unter „Lebensphasen“).</p></div>
@@ -1620,6 +1731,8 @@
         <div class="info-item"><p>Jede Sparrate wird als eigenes Kaufpaket geführt. Verkauft wird nach FIFO je ETF, und zwar zuerst aus dem ETF mit dem geringsten Gewinnanteil (in der Praxis der <span data-n="after"></span>). In der Entnahmephase wächst jeder ETF mit seiner eigenen Rendite weiter. Pufferzinsen gelten als laufend versteuert (meist im Freibetrag).</p></div>
         <div class="info-item"><p>Die Vorabpauschale in der Ansparphase wird nicht extra abgezogen. Sie ist eine Steuer-Vorauszahlung, die beim Verkauf angerechnet wird, und wird oft vom Freistellungsauftrag gedeckt. ETF-Kosten (TER) sind in den Renditen bereits berücksichtigt.</p></div>
         <div class="info-item"><p>Renditen sind Annahmen und keine Garantie. Die Rechnung ist eine Orientierung und keine Steuer- oder Anlageberatung.</p></div>
+      </div>
+      </div>
       </div>
     </section>
   </main>
@@ -3404,6 +3517,9 @@
       const demo = state.settings.demo;
       const { history: hist, orders: ords } = renditeSource();
       let html = '';
+      // Raster für Tablet/PC (am Handy unsichtbar): Bereiche werden über Klassen a-… angeordnet
+      let gridOpen = false;
+      const blk = (area, inner) => `<div class="v-blk ${area}">${inner}</div>`;
 
       if (demo) {
         html += `<div class="demo-banner"><span>🧪 Demo-Daten · nur zur Ansicht, deine echten Daten bleiben unverändert</span>
@@ -3426,22 +3542,24 @@
         const totalMonths = Math.round(perf.years * 12);
         const yrs = Math.floor(totalMonths / 12), mos = totalMonths % 12;
 
-        html += `<div class="summary-card r-hero">
+        html += '<div class="v-grid v-rendite">';
+        gridOpen = true;
+        html += blk('a-hero', `<div class="summary-card r-hero">
             ${aboveTarget ? '<span class="hero-star" style="display:block" aria-hidden="true">★</span>' : ''}
             <div class="summary-label">Meine Rendite seit Start${showPa ? '' : ' · gesamt'}</div>
             <div class="summary-total"><span class="delta ${perf.gain >= 0 ? 'pos' : 'neg'}" style="font-weight:800">${headline}</span></div>
             <div class="hero-sub">${perf.out > 0 ? 'Netto eingezahlt' : 'Startwert + Einzahlungen'} <b>${eur(perf.invested)}</b> · ${perf.gain >= 0 ? 'Gewinn' : 'Verlust'} <b>${eurSigned(perf.gain)}</b></div>
             <div class="summary-meta"><span>Seit ${dateDe(perf.t0)}</span><strong>${[yrs ? yrs + ' J.' : '', mos || !yrs ? mos + ' Mon.' : ''].filter(Boolean).join(' ')}</strong></div>
-          </div>`;
+          </div>`);
 
         // Tacho
-        html += `<div class="section-title">Im Vergleich zum Plan</div>
+        html += blk('a-gauge', `<div class="section-title">Im Vergleich zum Plan</div>
           <div class="card">
             <div class="gauge">${gaugeSvg(showPa ? perf.pa * 100 : null, rates)}</div>
             <div class="chart-note" style="text-align:center">${showPa
               ? (perf.pa * 100 < rates.bad ? 'Unter dem schlechten Szenario.' : perf.pa * 100 > rates.good ? '<b>Über dem guten Szenario.</b>' : aboveTarget ? '<b>Im Plan – sogar über der realistischen Annahme.</b>' : 'Im Plan-Korridor, etwas unter der realistischen Annahme.')
               : 'Die Rendite pro Jahr (p.a.) ist erst ab 12 Monaten aussagekräftig. Bis dahin siehst du oben die Rendite seit Start.'}</div>
-          </div>`;
+          </div>`);
 
         // Zeitraum + Plan-Korridor
         const range = state.settings.renditeRange || 'all';
@@ -3453,7 +3571,7 @@
         const diff = (cc.last.ist / cc.last.real - 1) * 100;
         const inBand = cc.last.ist >= cc.last.bad && cc.last.ist <= cc.last.good;
 
-        html += `<div class="section-title">Plan-Korridor</div>
+        html += blk('a-corr', `<div class="section-title">Plan-Korridor</div>
           <div class="seg four" id="rangeSeg" style="margin-bottom:10px">
             ${[['1', '1 Jahr'], ['3', '3 Jahre'], ['5', '5 Jahre'], ['all', 'Alles']].map(([k, l]) => `<button data-r="${k}" class="${range === k ? 'active' : ''}">${l}</button>`).join('')}
           </div>
@@ -3465,7 +3583,7 @@
             </div>
             <div class="chart-wrap" id="corridorWrap">${cc.svg}<div class="chart-tip"></div></div>
             <div class="chart-note">Du liegst <b>${fmt2.format(Math.abs(Math.round(diff * 10) / 10))} % ${diff >= 0 ? 'über' : 'unter'}</b> dem realistischen Plan (${pct(cc.rates.real)} p.a. mit deinen echten Einzahlungen)${inBand ? ' und damit im Korridor.' : diff >= 0 ? ' – sogar über dem guten Szenario.' : ' – unter dem schlechten Szenario.'}</div>
-          </div>`;
+          </div>`);
 
         // Jahres-Kacheln
         const years = yearlyReturns(hist, ords);
@@ -3474,7 +3592,7 @@
           const bestYear = (full.length ? full : years).reduce((b, y) => y.r > b.r ? y : b);
           if (selYear != null && !years.some(y => y.year === selYear)) selYear = null;
           const sel = years.find(y => y.year === selYear);
-          html += `<div class="section-title">Jahre</div>
+          html += blk('a-years', `<div class="section-title">Jahre</div>
             <div class="card">
               <div class="year-grid">${years.map(y => `
                 <button class="year-tile ${y.year === selYear ? 'sel' : ''}" data-year="${y.year}" style="background:${tileBg(y.r)}">
@@ -3488,7 +3606,7 @@
                   ${sel.sold ? `Einzahlungen netto <b>${eurSigned(sel.einz)}</b>` : `Einzahlungen <b>${eur(sel.einz)}</b>`} · ${sel.gain >= 0 ? 'Gewinn' : 'Verlust'} <b>${eurSigned(sel.gain)}</b><br>
                   ${sel.best ? `Bester Baustein: <b>${ETF_NAME[sel.best.id]}</b> (${pctSigned(sel.best.r * 100)})` : ''}
                 </div>` : '<div class="hint" style="margin-top:10px">Tippe auf ein Jahr für Details. ★ = bestes volles Jahr.</div>'}
-            </div>`;
+            </div>`);
         }
 
         // ETF-Ranking
@@ -3497,7 +3615,7 @@
           if (!pf) return null;
           return { p, pf, v: pf.pa != null ? pf.pa : pf.cum, spark: hist.map(s => s.v[p.id] || 0) };
         }).filter(x => x && x.v != null).sort((a, b) => b.v - a.v);
-        html += `<div class="section-title">ETF-Ranking</div>
+        html += blk('a-rank', `<div class="section-title">ETF-Ranking</div>
           <div class="card">${ranking.map(x => `
             <div class="rank-row">
               <span class="pos-dot" style="background:${x.p.color}"></span>
@@ -3507,11 +3625,11 @@
               <div class="v"><span class="delta ${x.v >= 0 ? 'pos' : 'neg'}">${pctSigned(x.v * 100)}</span><small>${x.pf.pa != null ? 'p.a.' : 'seit Start'}</small></div>
             </div>`).join('')}
             <div class="hint" style="margin-top:10px">Einzahlungen und Verkäufe sind herausgerechnet. Die Mini-Kurve zeigt den Wert inkl. Einzahlungen. Verkaufte Positionen zeigen ihr Endergebnis.</div>
-          </div>`;
+          </div>`);
 
         // Eingezahlt vs. Gewinn
         const ic = investChart(hr, ords);
-        html += `<div class="section-title">Eingezahlt vs. Gewinn</div>
+        html += blk('a-inv', `<div class="section-title">Eingezahlt vs. Gewinn</div>
           <div class="card">
             <div class="chart-legend">
               <span><i class="box" style="background:rgba(100,116,139,0.6)"></i>${ic.invLabel}</span>
@@ -3520,7 +3638,7 @@
               <span><i style="background:var(--accent-light)"></i>Depotwert</span>
             </div>
             <div class="chart-wrap" id="investWrap">${ic.svg}<div class="chart-tip"></div></div>
-          </div>`;
+          </div>`);
 
         // Verlauf-Diagramme brauchen später Zugriff
         renderRendite.charts = { cc, ic };
@@ -3532,7 +3650,7 @@
         ...ords.map(o => ({ type: 'order', t: tsOf(o), o }))
       ].sort((a, b) => b.t - a.t);
       const shown = showAllLog ? log : log.slice(0, 12);
-      html += `<div class="section-title">Verlauf</div>
+      html += `${gridOpen ? '<div class="v-blk a-log">' : ''}<div class="section-title">Verlauf</div>
         <div class="card">
           ${log.length ? shown.map(e => e.type === 'snap' ? `
             <div class="log-row"><span class="ic">📸</span>
@@ -3547,7 +3665,7 @@
           ${log.length > 12 ? `<button class="btn-ghost" id="logToggle" style="width:100%;margin-top:10px">${showAllLog ? 'Weniger anzeigen' : `Alle ${log.length} Einträge anzeigen`}</button>` : ''}
           ${demo ? '' : `<button class="btn-secondary" id="renditeOrderBtn">🛒 Order ausgeführt ✓</button>
           <button class="btn-ghost" id="renditeSaleBtn" style="width:100%;margin-top:8px">💰 Verkauf erfassen</button>`}
-        </div>`;
+        </div>${gridOpen ? '</div></div>' : ''}`;
 
       panel.innerHTML = html;
 
@@ -4254,6 +4372,23 @@
       persist();
       try { sessionStorage.setItem('aktienApp_toast', '✓ Namen gespeichert'); } catch (e) {}
       location.reload();
+    });
+
+    // ---------- Tastatur (ANSICHT-STANDARD v1): Esc schließt Fenster, ← → wechseln die Tabs ----------
+    document.addEventListener('keydown', ev => {
+      const open = [...document.querySelectorAll('.sheet-backdrop.open')];
+      if (ev.key === 'Escape') {
+        if (open.length) { open.forEach(s => s.classList.remove('open')); ev.preventDefault(); }
+        return;
+      }
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      if (open.length || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const t = ev.target;
+      if (t && t.matches && (t.matches('input, textarea, select') || t.isContentEditable)) return;
+      const tabs = [...document.querySelectorAll('.tab-btn')].filter(b => b.offsetParent !== null);
+      const i = tabs.findIndex(b => b.classList.contains('active'));
+      const next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      if (next) { next.click(); ev.preventDefault(); }
     });
 
     // ---------- Start ----------
